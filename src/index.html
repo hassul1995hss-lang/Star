@@ -247,6 +247,12 @@ h1{
   outline:2.5px solid var(--pri);
   outline-offset:2px;
 }
+.hdr-actions{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  flex:none;
+}
 
 /* شريط حالة الترخيص والوردية (أسفل الصفحة في الهاتف، وأسفل العمود الجانبي في الحاسوب) */
 #licBar{
@@ -855,7 +861,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--pri) 4%,transparent)}
   background:linear-gradient(135deg, color-mix(in srgb,var(--pri) 16%,transparent), color-mix(in srgb,var(--pri2) 10%,transparent));
   color:var(--pri);display:flex;align-items:center;justify-content:center;
 }
-.mrow .ic .i{width:19px;height:19px}
+.mrow .ic .i,.sg>summary .ic .i{width:19px;height:19px;margin:0}
 .mrow .mt{flex:1;min-width:0;font-weight:800;font-size:14.2px}
 .mrow .mt small{display:block;color:var(--mut);font-weight:500;font-size:11.8px;margin-top:2px}
 .mrow .chev{color:var(--mut);width:18px;height:18px;transition:transform .16s ease}
@@ -1108,7 +1114,7 @@ html[dir="ltr"] .sp-back .i{transform:scaleX(-1)}
 body.ro #addBtn,body.ro #iAdd{opacity:.45}
 .wk #licBar,.wk #nB{display:none!important}
 .wk:not(.wk-prf) .prf{display:none!important}
-.wk:not(.wk-rep) #nR,.wk:not(.wk-rep) #nX{display:none!important}
+.wk:not(.wk-rep) #nR{display:none!important}
 .wk:not(.wk-ret) #tRet{display:none!important}
 .wk:not(.wk-exp) #tExp{display:none!important}
 .wk:not(.wk-del) #list .del,.wk:not(.wk-del) #mList .del,.wk:not(.wk-del) #dList .del{display:none!important}
@@ -1230,9 +1236,10 @@ body.is-desktop div.desk-only.flex{display:flex!important}
     will-change:transform,opacity;
   }
   .main-header-bar::after{left:10%;right:14%;opacity:.55}
-  .main-header-bar h1{font-size:16.5px}
-  .header-logo{width:36px;height:36px}
-  .hdr-notif-btn{width:38px;height:38px;border-radius:11px}
+  .main-header-bar h1{font-size:15.5px}
+  .header-logo{width:34px;height:34px}
+  .hdr-actions{gap:5px}
+  .hdr-notif-btn{width:35px;height:35px;border-radius:10px}
 
   /* 2) عمود التبويبات الرأسي */
   #navTabs{
@@ -1970,9 +1977,14 @@ if(window.matchMedia){ try{ matchMedia("(prefers-color-scheme: dark)").addEventL
     <img id="topShopLogo" class="header-logo" alt="Logo">
     <h1 id="appTitle"><span id="shopDisplayTitle">Star POS</span></h1>
   </div>
-  <button type="button" id="nN" class="hdr-notif-btn" aria-label="Notifications" title="الإشعارات">
-    <span class="nbadge-wrap"><svg class="i"><use href="#i-bell"/></svg><span id="notifBadge" class="notif-badge" style="display:none">0</span></span>
-  </button>
+  <div class="hdr-actions">
+    <button type="button" id="nB" class="hdr-notif-btn" aria-label="Settings" title="الإعدادات">
+      <svg class="i"><use href="#i-gear"/></svg>
+    </button>
+    <button type="button" id="nN" class="hdr-notif-btn" aria-label="Notifications" title="الإشعارات">
+      <span class="nbadge-wrap"><svg class="i"><use href="#i-bell"/></svg><span id="notifBadge" class="notif-badge" style="display:none">0</span></span>
+    </button>
+  </div>
 </div>
 
 <!-- نافذة إغلاق وجرد الصندوق اليومي -->
@@ -2015,9 +2027,7 @@ if(window.matchMedia){ try{ matchMedia("(prefers-color-scheme: dark)").addEventL
   <button id="nM"><svg class="i"><use href="#i-wrench"/></svg><span data-i18n="tab_mnt">الصيانة</span></button>
   <button id="nD"><svg class="i"><use href="#i-wallet"/></svg><span data-i18n="tab_debt">الديون</span></button>
   <button id="nI"><svg class="i"><use href="#i-package"/></svg><span data-i18n="tab_inv">المخزون</span></button>
-  <button id="nR"><svg class="i"><use href="#i-chart"/></svg><span data-i18n="tab_rep">الجرد</span></button>
-  <button id="nX"><svg class="i"><use href="#i-trend"/></svg><span data-i18n="tab_stat">الإحصائيات</span></button>
-  <button id="nB"><svg class="i"><use href="#i-gear"/></svg><span data-i18n="tab_set">الإعدادات</span></button>
+  <button id="nR"><svg class="i"><use href="#i-chart"/></svg><span data-i18n="tab_rep">التقارير</span></button>
 </div>
 
 <!-- 1. شاشة المبيعات -->
@@ -2223,49 +2233,99 @@ if(window.matchMedia){ try{ matchMedia("(prefers-color-scheme: dark)").addEventL
 <div class="card prf"><h2><span><svg class="i"><use href="#i-trash"/></svg><span data-i18n="h2_dmg">التالف (خارج المخزون ورأس المال)</span></span> <span id="dTot" class="bad"></span></h2><div id="dList"></div></div>
 </div>
 
-<!-- 3. شاشة الجرد والتقارير -->
+<!-- 3. شاشة التقارير والإحصائيات والتحليل المدمجة -->
 <div id="vRep" style="display:none">
-<div class="tabs" id="sTabs">
-  <button data-s="g" class="on"><svg class="i"><use href="#i-clipboard"/></svg><span data-i18n="sec_g">جرد عام للمحل</span></button>
-  <button data-s="s"><svg class="i"><use href="#i-receipt"/></svg><span data-i18n="sec_s">جرد المبيعات</span></button>
-  <button data-s="m"><svg class="i"><use href="#i-wrench"/></svg><span data-i18n="sec_m">جرد الصيانة</span></button>
-</div>
-<div class="tabs" id="pTabs">
-  <button data-p="d" class="on" data-i18n="btn_p_d">يومي</button>
-  <button data-p="w" data-i18n="btn_p_w">أسبوعي</button>
-  <button data-p="m" data-i18n="btn_p_m">شهري</button>
-  <button data-p="y" data-i18n="btn_p_y">سنوي</button>
-</div>
-<div class="card">
-  <label style="margin-top:0" data-i18n="lbl_ref_date">التاريخ المرجعي (الفترة تُحسب حوله)</label>
-  <input type="date" id="rday">
-  <p class="hint" id="rRange"></p>
-</div>
-<div class="grid" id="rGrid" style="margin-bottom:12px"></div>
-<div class="card" id="rCatCard"><h2 data-i18n="h2_by_cat">حسب الفئة</h2><div class="scroll"><table id="rCat"></table></div></div>
-<div class="card" id="rTopCard"><h2 data-i18n="h2_top_sel">الأكثر مبيعاً</h2><div id="rTop"></div></div>
-<div class="card" id="rMntCard" style="display:none"><h2 data-i18n="h2_mnt_detail">تفصيل أوامر الصيانة المسلّمة</h2><div class="scroll"><table id="rMntTbl"></table></div>
-  <h2 style="margin-top:14px" data-i18n="h2_parts_used">القطع المستخدمة من المخزون</h2><div class="scroll"><table id="rPartsTbl"></table></div></div>
-<div class="card" id="rBreakCard"><h2 data-i18n="h2_breakdown">التفصيل</h2><div class="scroll"><table id="rBreak"></table></div></div>
-<div class="card"><h2 id="rStockTitle" data-i18n="h2_stock_audit">جرد المخزون الحالي</h2>
-  <div class="grid">
-    <div class="stat"><small data-i18n="st_r_cap">رأس المال (جملة)</small><b id="rCap">0</b></div>
-    <div class="stat"><small data-i18n="st_r_val">قيمة المفرق</small><b id="rVal">0</b></div>
-    <div class="stat"><small data-i18n="st_cnt">عدد القطع</small><b id="rCnt">0</b></div>
-    <div class="stat"><small data-i18n="st_r_low">قاربت على النفاد (≤ 2)</small><b id="rLowN" class="bad">0</b></div>
-  </div>
-  <div id="rLow" style="margin-top:8px"></div>
-</div>
-<div class="card" id="invArchCard"><h2><svg class="i"><use href="#i-search"/></svg> <span data-i18n="h2_inv_arch">أرشيف الفواتير</span></h2>
-  <input type="text" id="invFind" autocomplete="off" enterkeyhint="search">
-  <div id="invArchList" style="margin-top:8px"></div>
-</div>
-<div class="card"><h2><svg class="i"><use href="#i-archive"/></svg><span data-i18n="h2_reg_archive">أرشيف إغلاقات الصندوق</span></h2>
-  <input type="text" id="regFind" autocomplete="off" style="margin-bottom:6px">
-  <div id="regArchiveList"></div></div>
+<div class="tabs" id="repSubTabs">
+  <button type="button" data-sub="rep" class="on"><svg class="i"><use href="#i-clipboard"/></svg><span data-i18n="sub_rep">التقارير</span></button>
+  <button type="button" data-sub="stat"><svg class="i"><use href="#i-trend"/></svg><span data-i18n="sub_stat">الإحصائيات</span></button>
+  <button type="button" data-sub="ai"><svg class="i"><use href="#i-bolt"/></svg><span data-i18n="sub_ai">التحليل</span></button>
 </div>
 
-<!-- 4. شاشة الصيانة -->
+<div id="vRepBody">
+<div class="card">
+  <div class="fld2">
+    <div>
+      <label style="margin-top:0" for="sSel" data-i18n="lbl_audit_sec">نوع الجرد</label>
+      <select id="sSel">
+        <option value="g" data-i18n="sec_g">جرد عام للمحل</option>
+        <option value="s" data-i18n="sec_s">جرد المبيعات</option>
+        <option value="m" data-i18n="sec_m">جرد الصيانة</option>
+      </select>
+    </div>
+    <div>
+      <label style="margin-top:0" for="pSel" data-i18n="lbl_audit_per">الفترة</label>
+      <select id="pSel">
+        <option value="d" data-i18n="btn_p_d">يومي</option>
+        <option value="w" data-i18n="btn_p_w">أسبوعي</option>
+        <option value="m" data-i18n="btn_p_m">شهري</option>
+        <option value="y" data-i18n="btn_p_y">سنوي</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-top:8px">
+    <label style="margin-top:0" for="rday" data-i18n="lbl_ref_date">التاريخ المرجعي (الفترة تُحسب حوله)</label>
+    <input type="date" id="rday">
+    <p class="hint" id="rRange"></p>
+  </div>
+</div>
+
+<div class="grid" id="rGrid" style="margin-bottom:12px"></div>
+
+<details class="sg" id="rCatCard">
+  <summary><span class="ic"><svg class="i"><use href="#i-clipboard"/></svg></span><div><span data-i18n="h2_by_cat">حسب الفئة</span></div></summary>
+  <div class="sg-body" style="padding-top:10px"><div class="scroll"><table id="rCat"></table></div></div>
+</details>
+
+<details class="sg" id="rTopCard">
+  <summary><span class="ic"><svg class="i"><use href="#i-package"/></svg></span><div><span data-i18n="h2_top_sel">الأكثر مبيعاً</span></div></summary>
+  <div class="sg-body" style="padding-top:10px"><div id="rTop"></div></div>
+</details>
+
+<details class="sg" id="rMntCard" style="display:none">
+  <summary><span class="ic"><svg class="i"><use href="#i-wrench"/></svg></span><div><span data-i18n="h2_mnt_detail">تفصيل أوامر الصيانة المسلّمة</span></div></summary>
+  <div class="sg-body" style="padding-top:10px">
+    <div class="scroll"><table id="rMntTbl"></table></div>
+    <h2 style="margin-top:14px" data-i18n="h2_parts_used">القطع المستخدمة من المخزون</h2>
+    <div class="scroll"><table id="rPartsTbl"></table></div>
+  </div>
+</details>
+
+<details class="sg" id="rBreakCard">
+  <summary><span class="ic"><svg class="i"><use href="#i-calendar"/></svg></span><div><span data-i18n="h2_breakdown">التفصيل</span></div></summary>
+  <div class="sg-body" style="padding-top:10px"><div class="scroll"><table id="rBreak"></table></div></div>
+</details>
+
+<details class="sg" id="rStockCard">
+  <summary><span class="ic"><svg class="i"><use href="#i-package"/></svg></span><div><span id="rStockTitle" data-i18n="h2_stock_audit">جرد المخزون الحالي</span></div></summary>
+  <div class="sg-body" style="padding-top:10px">
+    <div class="grid">
+      <div class="stat"><small data-i18n="st_r_cap">رأس المال (جملة)</small><b id="rCap">0</b></div>
+      <div class="stat"><small data-i18n="st_r_val">قيمة المفرق</small><b id="rVal">0</b></div>
+      <div class="stat"><small data-i18n="st_cnt">عدد القطع</small><b id="rCnt">0</b></div>
+      <div class="stat"><small data-i18n="st_r_low">قاربت على النفاد (≤ 2)</small><b id="rLowN" class="bad">0</b></div>
+    </div>
+    <div id="rLow" style="margin-top:8px"></div>
+  </div>
+</details>
+
+<details class="sg" id="invArchCard">
+  <summary><span class="ic"><svg class="i"><use href="#i-search"/></svg></span><div><span data-i18n="h2_inv_arch">أرشيف الفواتير</span></div></summary>
+  <div class="sg-body" style="padding-top:10px">
+    <input type="text" id="invFind" autocomplete="off" enterkeyhint="search">
+    <div id="invArchList" style="margin-top:8px"></div>
+  </div>
+</details>
+
+<details class="sg" id="regArchCard">
+  <summary><span class="ic"><svg class="i"><use href="#i-archive"/></svg></span><div><span data-i18n="h2_reg_archive">أرشيف إغلاقات الصندوق</span></div></summary>
+  <div class="sg-body" style="padding-top:10px">
+    <input type="text" id="regFind" autocomplete="off" style="margin-bottom:6px">
+    <div id="regArchiveList"></div>
+  </div>
+</details>
+</div>
+
+<!-- قسم الإحصائيات والرسوم البيانية -->
 <div id="vStat" style="display:none">
 <div class="card">
   <label style="margin-top:0" for="stYear" data-i18n="lbl_stat_year">السنة</label>
@@ -2284,6 +2344,43 @@ if(window.matchMedia){ try{ matchMedia("(prefers-color-scheme: dark)").addEventL
     <button data-t="a" data-i18n="st_top_a">كل الفترات</button>
   </div>
   <div id="stTop"></div>
+</div>
+</div>
+
+<!-- قسم التحليل الذكي -->
+<div id="vAI" style="display:none">
+<div class="card">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div><label style="margin-top:0" data-i18n="ai_period">فترة التحليل</label>
+      <select id="aiPer"><option value="30">آخر 30 يوماً</option><option value="90" selected>آخر 90 يوماً</option><option value="180">آخر 180 يوماً</option><option value="365">آخر سنة</option><option value="0">كل الفترات</option></select></div>
+    <div><label style="margin-top:0" data-i18n="ai_dead_th">اعتبر المادة راكدة بعد</label>
+      <select id="aiDead"><option value="60">60 يوماً</option><option value="90" selected>90 يوماً</option><option value="120">120 يوماً</option><option value="180">180 يوماً</option></select></div>
+  </div>
+  <p class="hint" id="aiRange"></p>
+</div>
+<div class="card" id="aiVerdict"></div>
+<div class="grid" id="aiKpi" style="margin-bottom:12px"></div>
+<div class="card"><h2><svg class="i"><use href="#i-bolt"/></svg> <span data-i18n="ai_tips">نصائح مبنية على أرقامك</span></h2><div id="aiTips"></div></div>
+<div class="card"><h2><svg class="i"><use href="#i-search"/></svg> <span data-i18n="ai_radar">رادار المواد الراكدة</span></h2>
+  <div class="grid" id="aiRadarKpi" style="margin-bottom:8px"></div>
+  <div class="tabs" id="aiRadarTabs">
+    <button data-r="all" class="on" data-i18n="ai_f_all">الكل</button>
+    <button data-r="dead" data-i18n="ai_f_dead">راكد</button>
+    <button data-r="slow" data-i18n="ai_f_slow">بطيء</button>
+    <button data-r="low" data-i18n="ai_f_low">قارب النفاد</button>
+  </div>
+  <div id="aiRadarList"></div>
+</div>
+<div class="card"><h2><svg class="i"><use href="#i-package"/></svg> <span data-i18n="ai_top">الأكثر ربحاً في الفترة</span></h2><div id="aiTop"></div></div>
+<div class="card prf"><h2><svg class="i"><use href="#i-trend"/></svg> <span data-i18n="ai_mon">صافي الربح — آخر 12 شهراً</span></h2><div class="chart-wrap" id="aiMon"></div></div>
+<div class="card"><h2><svg class="i"><use href="#i-share"/></svg> <span data-i18n="ai_export">تصدير للتحليل بالذكاء الاصطناعي</span></h2>
+  <p class="hint" data-i18n="ai_export_hint">انسخ البيانات مع تعليمات جاهزة والصقها في ChatGPT أو Claude أو Gemini. لا تتضمن أسماء الزبائن ولا أرقام هواتفهم.</p>
+  <button class="add" id="aiCopyBtn" style="margin-top:6px" data-i18n="ai_copy">نسخ للذكاء الاصطناعي (تعليمات + بيانات)</button>
+  <button class="add sec" id="aiJsonBtn" data-i18n="ai_json">تحميل ملف JSON</button>
+  <button class="add sec" id="aiCsvInv" data-i18n="ai_csv_inv">تحميل CSV: المخزون والراكد</button>
+  <button class="add sec" id="aiCsvSales" data-i18n="ai_csv_s">تحميل CSV: كل الحركات</button>
+  <p class="hint" id="aiMsg" style="display:none;color:var(--ok);font-weight:700"></p>
+</div>
 </div>
 </div>
 
@@ -2605,9 +2702,9 @@ var I18N = {
     tab_sales: "المبيعات",
     tab_inv: "المخزون",
     tab_mnt: "الصيانة",
-    tab_rep: "الجرد",
+    tab_rep: "التقارير", sub_rep: "التقارير", sub_stat: "الإحصائيات", sub_ai: "التحليل", lbl_audit_sec: "نوع الجرد", lbl_audit_per: "الفترة",
     tab_notif: "الإشعارات", h2_notifs: "الإشعارات والتنبيهات", hint_notifs: "اضغط على أي إشعار لإخفائه وتأكيد قراءته.", btn_clear_notifs: "مسح الكل", empty_notifs: "لا توجد إشعارات جديدة حالياً",
-    tab_stat: "الإحصائيات", h2_inv_arch: "أرشيف الفواتير", h2_stat_mon: "الأرباح الشهرية", h2_stat_yr: "الأرباح السنوية", h2_stat_top: "أكثر القطع مبيعاً", lbl_stat_year: "السنة", st_top_m: "هذا الشهر", st_top_y: "السنة المختارة", st_top_a: "كل الفترات",
+    tab_stat: "الإحصائيات", tab_ai: "التحليل الذكي", ai_period: "فترة التحليل", ai_dead_th: "اعتبر المادة راكدة بعد", ai_tips: "نصائح مبنية على أرقامك", ai_radar: "رادار المواد الراكدة", ai_f_all: "الكل", ai_f_dead: "راكد", ai_f_slow: "بطيء", ai_f_low: "قارب النفاد", ai_top: "الأكثر ربحاً في الفترة", ai_mon: "صافي الربح — آخر 12 شهراً", ai_export: "تصدير للتحليل بالذكاء الاصطناعي", ai_export_hint: "انسخ البيانات مع تعليمات جاهزة والصقها في ChatGPT أو Claude أو Gemini. لا تتضمن أسماء الزبائن ولا أرقام هواتفهم.", ai_copy: "نسخ للذكاء الاصطناعي (تعليمات + بيانات)", ai_json: "تحميل ملف JSON", ai_csv_inv: "تحميل CSV: المخزون والراكد", ai_csv_s: "تحميل CSV: كل الحركات", h2_inv_arch: "أرشيف الفواتير", h2_stat_mon: "الأرباح الشهرية", h2_stat_yr: "الأرباح السنوية", h2_stat_top: "أكثر القطع مبيعاً", lbl_stat_year: "السنة", st_top_m: "هذا الشهر", st_top_y: "السنة المختارة", st_top_a: "كل الفترات",
     tab_set: "الإعدادات",
     sg_adv: "ميزات متقدمة", sg_adv_d: "العملة الثانوية وتفعيل الباركود", lbl_barcode_toggle: "تفعيل الباركود", lbl_barcode_toggle_d: "إظهار أو إخفاء ميزة مسح الباركود في المبيعات والمخزون",
     sg_sec: "العملة الثانوية", sg_sec_d: "عرض الفاتورة بعملة ثانية وسعر الصرف",
@@ -2871,9 +2968,9 @@ var I18N = {
     tab_sales: "Sales",
     tab_inv: "Inventory",
     tab_mnt: "Repairs",
-    tab_rep: "Reports",
+    tab_rep: "Reports", sub_rep: "Reports", sub_stat: "Stats", sub_ai: "Analysis", lbl_audit_sec: "Audit Type", lbl_audit_per: "Period",
     tab_notif: "Alerts", h2_notifs: "Notifications & Alerts", hint_notifs: "Tap any notification to dismiss it.", btn_clear_notifs: "Clear All", empty_notifs: "No new notifications right now",
-    tab_stat: "Stats", h2_inv_arch: "Invoice Archive", h2_stat_mon: "Monthly Profit", h2_stat_yr: "Yearly Profit", h2_stat_top: "Top Selling Items", lbl_stat_year: "Year", st_top_m: "This month", st_top_y: "Selected year", st_top_a: "All time",
+    tab_stat: "Stats", tab_ai: "Smart Analysis", ai_period: "Analysis period", ai_dead_th: "Mark dead after", ai_tips: "Tips from your numbers", ai_radar: "Dead-Stock Radar", ai_f_all: "All", ai_f_dead: "Dead", ai_f_slow: "Slow", ai_f_low: "Running low", ai_top: "Most profitable in period", ai_mon: "Net profit — last 12 months", ai_export: "Export for AI analysis", ai_export_hint: "Copy the data with a ready prompt and paste it into ChatGPT, Claude or Gemini. No customer names or phone numbers are included.", ai_copy: "Copy for AI (prompt + data)", ai_json: "Download JSON file", ai_csv_inv: "Download CSV: stock & dead items", ai_csv_s: "Download CSV: all transactions", h2_inv_arch: "Invoice Archive", h2_stat_mon: "Monthly Profit", h2_stat_yr: "Yearly Profit", h2_stat_top: "Top Selling Items", lbl_stat_year: "Year", st_top_m: "This month", st_top_y: "Selected year", st_top_a: "All time",
     tab_set: "Settings",
     sg_adv: "Advanced Features", sg_adv_d: "Secondary currency & barcode scanner", lbl_barcode_toggle: "Enable Barcode", lbl_barcode_toggle_d: "Show or hide barcode scanning in Sales and Inventory",
     sg_sec: "Secondary Currency", sg_sec_d: "Show invoices in a second currency with exchange rate",
@@ -4063,33 +4160,55 @@ function render(){
   $("hist").innerHTML=h;
 }
 
+var repSub = "rep";
+function setRepSub(sub){
+  repSub = (sub === "stat" || sub === "ai") ? sub : "rep";
+  document.querySelectorAll("#repSubTabs button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-sub") === repSub);
+  });
+  if($("vRepBody")) $("vRepBody").style.display = (repSub === "rep") ? "" : "none";
+  if($("vStat")) $("vStat").style.display = (repSub === "stat") ? "" : "none";
+  if($("vAI")) $("vAI").style.display = (repSub === "ai") ? "" : "none";
+  if(repSub === "rep") renderRep();
+  else if(repSub === "stat"){ try{ renderStats(); }catch(e){} }
+  else if(repSub === "ai"){ try{ renderAI(); }catch(e){} }
+}
+document.querySelectorAll("#repSubTabs button").forEach(function(b){
+  b.onclick = function(){ setRepSub(b.getAttribute("data-sub")); };
+});
+
 function renderAll(){
   renderShopProfile();
-  var vS=$("vSales"), vD=$("vDebt"), vI=$("vInv"), vM=$("vMnt"), vR=$("vRep"), vX=$("vStat"), vN=$("vNotif");
+  var vS=$("vSales"), vD=$("vDebt"), vI=$("vInv"), vM=$("vMnt"), vR=$("vRep"), vN=$("vNotif");
   if(!vS || vS.style.display!=="none"){ render(); updateItemsForSelectedCategory(); renderCart(); }
   if(vD && vD.style.display!=="none") renderDebts();
   if(vI && vI.style.display!=="none") renderInv();
   if(vM && vM.style.display!=="none") renderMnt();
-  if(vR && vR.style.display!=="none") renderRep();
-  if(vX && vX.style.display!=="none"){ try{ renderStats(); }catch(e){} }
+  if(vR && vR.style.display!=="none"){
+    if(repSub==="stat"){ try{ renderStats(); }catch(e){} }
+    else if(repSub==="ai"){ try{ renderAI(); }catch(e){} }
+    else renderRep();
+  }
   if(typeof refreshNotifications==="function") refreshNotifications(vN && vN.style.display!=="none");
 }
 
 function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
 
 function setView(v){
+  if(v==="x"){ repSub="stat"; v="r"; }
+  else if(v==="a"){ repSub="ai"; v="r"; }
   if(v==="b") settingsMenu();
-  [["s","vSales","nS"],["m","vMnt","nM"],["d","vDebt","nD"],["i","vInv","nI"],["r","vRep","nR"],["x","vStat","nX"],["n","vNotif","nN"],["b","vBak","nB"]].forEach(function(a){
+  [["s","vSales","nS"],["m","vMnt","nM"],["d","vDebt","nD"],["i","vInv","nI"],["r","vRep","nR"],["n","vNotif","nN"],["b","vBak","nB"]].forEach(function(a){
     $(a[1]).style.display=v===a[0]?"":"none";
     $(a[2]).classList.toggle("on", v===a[0]);
   });
   if($("nN")) $("nN").setAttribute("aria-pressed", v==="n" ? "true" : "false");
+  if($("nB")) $("nB").setAttribute("aria-pressed", v==="b" ? "true" : "false");
   if(v==="s"){ render(); updateItemsForSelectedCategory(); renderCart(); }
   else if(v==="d") renderDebts();
   else if(v==="i") renderInv();
   else if(v==="m") renderMnt();
-  else if(v==="r") renderRep();
-  else if(v==="x"){ try{ renderStats(); }catch(e){} }
+  else if(v==="r") setRepSub(repSub);
   else if(v==="n" && typeof refreshNotifications==="function") refreshNotifications(true);
 }
 function isBarcodeEnabled(){
@@ -4113,9 +4232,8 @@ $("nS").onclick=function(){setView("s"); focusSaleBarcode();};
 $("nI").onclick=function(){setView("i")};
 $("nM").onclick=function(){setView("m")};
 $("nR").onclick=function(){setView("r")};
-$("nX").onclick=function(){setView("x"); renderStats();};
 $("nN").onclick=function(){ if($("vNotif") && $("vNotif").style.display!=="none"){ setView("s"); } else { setView("n"); } };
-$("nB").onclick=function(){setView("b")};
+$("nB").onclick=function(){ if($("vBak") && $("vBak").style.display!=="none"){ setView("s"); } else { setView("b"); } };
 
 $("iAdd").onclick=function(){
   var n=$("iname").value.trim(), q=parseInt($("iqty").value), w=parseFloat($("iwhole").value), r=parseFloat($("iretail").value);
@@ -4355,25 +4473,16 @@ function renderRep(){
   var items=inv.filter(function(i){ return sec==="s"?!isPart(i):(sec==="m"?isPart(i):true); });
   var cap=0,val=0,cnt=0,low=items.filter(function(i){return i.qty<=2});
   items.forEach(function(i){ cap+=i.qty*i.whole; val+=i.qty*i.retail; cnt+=i.qty; });
+  if($("sSel")) $("sSel").value=sec;
+  if($("pSel")) $("pSel").value=per;
   $("rStockTitle").textContent=t("stock_audit_"+sec);
   $("rCap").textContent=fmt(cap); $("rVal").textContent=fmt(val); $("rCnt").textContent=num(cnt); $("rLowN").textContent=low.length;
   $("rLow").innerHTML=low.map(function(i){ return '<div class="item"><b>'+esc(i.name)+'</b><b class="low">'+i.qty+'</b></div>'; }).join("");
   renderRegisterArchive();
 }
-document.querySelectorAll("#sTabs button").forEach(function(b){
-  b.onclick=function(){
-    sec=b.getAttribute("data-s");
-    document.querySelectorAll("#sTabs button").forEach(function(x){ x.className=x===b?"on":""; });
-    renderRep();
-  };
-});
-document.querySelectorAll("#pTabs button").forEach(function(b){
-  b.onclick=function(){
-    per=b.getAttribute("data-p");
-    document.querySelectorAll("#pTabs button").forEach(function(x){ x.className=x===b?"on":""; });
-    renderRep();
-  };
-});
+if($("sSel")) $("sSel").onchange=function(){ sec=this.value||"g"; renderRep(); };
+if($("pSel")) $("pSel").onchange=function(){ per=this.value||"d"; renderRep(); };
+if($("invArchCard")) $("invArchCard").addEventListener("toggle",function(){ if(this.open) invArchRefresh(); });
 $("rday").onchange=renderRep;
 
 /* =====================================================================
@@ -5590,7 +5699,7 @@ function wkPaint(){
 
 var _sv2=setView;
 setView=function(v){
-  if(WK.on){ var P=WK.perms||{}; if(v==="b"||v==="w"||((v==="r"||v==="x")&&!P.rep)) v="s"; }
+  if(WK.on){ var P=WK.perms||{}; if(v==="b"||v==="w"||((v==="r"||v==="x"||v==="a")&&!P.rep)) v="s"; }
   _sv2(v); $("vWk").style.display=v==="w"?"":"none"; if(v==="w") wkPaint();
 };
 var WKB={del:"del",delInv:"del",dDel:"del",repDel:"del",stk:"stk",delItem:"stk"};
@@ -5785,6 +5894,8 @@ function applyLang(lang){
   if(mode === "ret") $("addBtn").textContent = t("btn_add_ret");
   else $("addBtn").textContent = t("btn_add");
 
+  if($("nB")) $("nB").title = t("tab_set");
+  if($("nN")) $("nN").title = t("tab_notif");
   updateItemsForSelectedCategory();
   renderAll();
   bkInfo();
@@ -6487,7 +6598,7 @@ setInterval(function(){ checkLicenseStatus(false); }, 60000);
     var beforeTab = currentTab;
     _prevSetView(v);
     var actualTab = "s";
-    [["s","vSales"],["d","vDebt"],["i","vInv"],["m","vMnt"],["r","vRep"],["x","vStat"],["n","vNotif"],["b","vBak"],["w","vWk"]].forEach(function(p){
+    [["s","vSales"],["d","vDebt"],["i","vInv"],["m","vMnt"],["r","vRep"],["n","vNotif"],["b","vBak"],["w","vWk"]].forEach(function(p){
       var el = $(p[1]);
       if(el && el.style.display !== "none") actualTab = p[0];
     });
@@ -7038,6 +7149,271 @@ setInterval(function(){ checkLicenseStatus(false); }, 60000);
   }
 
   refreshNotifications(false);
+})();
+
+/* =====================================================================
+   التحليل الذكي: صحة المحل + رادار المواد الراكدة + نصائح + تصدير للذكاء الاصطناعي
+   - يعتمد على نفس دالة calc المستخدمة في الجرد والإحصائيات (أرقام متطابقة).
+   - يعمل دون إنترنت؛ التصدير يُنشئ ملفاً/نصاً تلصقه في أي مساعد ذكاء اصطناعي.
+   - لا يُصدَّر أي اسم زبون أو رقم هاتف.
+   ===================================================================== */
+var aiDays=90, aiDead=90, aiRadarF="all", AI_LIMIT=12;
+function aiL(a,e){ return isEn()?e:a; }
+function aiDn(s){ return Math.floor(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5); }
+function aiAddDays(s,n){ var d=new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))+n*864e5); return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate()); }
+function aiGr(n){ return n>5?">500%":aiPct(n); }
+function aiR2(n){ return Math.round((n||0)*100)/100; }
+function aiPct(n){ return (isFinite(n)?Math.round(n*1000)/10:0)+"%"; }
+function aiItemKey(sid,name){ return sid?("i"+sid):("n"+normAr(name)); }
+
+/* ---------- حساب كل المؤشرات ---------- */
+function aiCompute(){
+  var td=today(), all=(aiDays===0), lo=all?"0000-01-01":aiAddDays(td,-(aiDays-1)), hi=td;
+  var plo=all?null:aiAddDays(lo,-aiDays), phi=all?null:aiAddDays(lo,-1);
+  var cur=[], prev=[];
+  data.forEach(function(e){
+    if(!e||!e.date) return;
+    if(e.date>=lo&&e.date<=hi) cur.push(e);
+    else if(!all&&e.date>=plo&&e.date<=phi) prev.push(e);
+  });
+  var r=calc(cur,{lo:lo,hi:hi,sec:"g"});
+  var p=all?null:calc(prev,{lo:plo,hi:phi,sec:"g"});
+  var rev=r.s-r.rt+r.ms, gp=r.g+r.mp, net=r.tn;
+  var prevRev=p?(p.s-p.rt+p.ms):0, prevNet=p?p.tn:0;
+  var K={lo:lo,hi:hi,days:all?(data.length?Math.max(1,aiDn(td)-aiDn(data.reduce(function(m,e){return (e&&e.date&&e.date<m)?e.date:m;},td))+1):1):aiDays,
+    rev:rev, gp:gp, net:net, exp:r.x, cost:r.c+r.mc, ret:r.rt, dmg:r.dm,
+    gm:rev>0?gp/rev:0, nm:rev>0?net/rev:0, er:gp>0?r.x/gp:(r.x>0?9:0),
+    prevRev:prevRev, prevNet:prevNet, hasPrev:!!p&&prev.length>0,
+    revGrowth:(p&&prevRev>0)?(rev-prevRev)/prevRev:null,
+    netGrowth:(p&&prevNet>0)?(net-prevNet)/prevNet:null,
+    tx:cur.filter(function(e){return e.type==="sale"||e.type==="mnt";}).length };
+
+  /* ديون الزبائن المستحقة */
+  var recv=0; debts.forEach(function(d){ try{ recv+=dRem(d); }catch(e){} }); K.recv=recv;
+
+  /* تفصيل الفئات والأصناف والمصاريف وأيام الأسبوع */
+  var cat={}, itm={}, exps={}, wd=[0,0,0,0,0,0,0], wdN=[0,0,0,0,0,0,0], disc=0, mon={};
+  cur.forEach(function(e){
+    var ln=(e.price||0)*(e.qty||0);
+    if(e.type==="sale"||e.type==="mnt"){
+      if(e.adj){ if(ln<0) disc+=-ln; return; }
+      var c=e.cat||"—", o=cat[c]||(cat[c]={cat:c,rev:0,profit:0,qty:0}); o.rev+=ln; o.profit+=ln-(e.cost||0)*(e.qty||0); o.qty+=e.qty||0;
+      var k=aiItemKey(e.sid,e.name), it=itm[k]||(itm[k]={name:e.name,cat:c,qty:0,rev:0,profit:0,sid:e.sid}); it.qty+=e.qty||0; it.rev+=ln; it.profit+=ln-(e.cost||0)*(e.qty||0);
+      try{ var dw=new Date(e.date+"T00:00:00").getDay(); wd[dw]+=ln-(e.cost||0)*(e.qty||0); }catch(x){}
+    } else if(e.type==="exp"){
+      var nm=(e.reason||e.name||"—"), ex=exps[nm]||(exps[nm]={name:nm,amt:0,n:0}); ex.amt+=e.amt||0; ex.n++;
+    }
+  });
+  /* عدد كل يوم من أيام الأسبوع داخل الفترة (لحساب المتوسط) */
+  (function(){ var s=aiDn(lo), e2=aiDn(hi); for(var d=s; d<=e2; d++){ wdN[new Date(d*864e5).getUTCDay()]++; } })();
+  K.cats=Object.keys(cat).map(function(k){return cat[k];}).sort(function(a,b){return b.profit-a.profit;});
+  K.items=Object.keys(itm).map(function(k){return itm[k];}).sort(function(a,b){return b.profit-a.profit;});
+  K.exps=Object.keys(exps).map(function(k){return exps[k];}).sort(function(a,b){return b.amt-a.amt;});
+  K.disc=disc;
+  K.wd=wd.map(function(v,i){ return {d:i,avg:wdN[i]?v/wdN[i]:0}; });
+
+  /* 12 شهراً أخيرة */
+  var byM={}; data.forEach(function(e){ if(e&&e.date){ var m=e.date.slice(0,7); (byM[m]=byM[m]||[]).push(e); } });
+  K.months=[]; var d0=new Date(); d0.setDate(1);
+  for(var i=11;i>=0;i--){ var dd=new Date(d0.getFullYear(),d0.getMonth()-i,1), ym=dd.getFullYear()+"-"+pad(dd.getMonth()+1);
+    var rr=calc(byM[ym]||[],{lo:ym+"-01",hi:ym+"-31",sec:"g"});
+    K.months.push({m:ym,rev:aiR2(rr.s-rr.rt+rr.ms),exp:aiR2(rr.x),net:aiR2(rr.tn)}); }
+
+  /* ---------- رادار المواد الراكدة ---------- */
+  var last={}, sold90={}, cut90=aiAddDays(td,-89), tdn=aiDn(td);
+  function mark(sid,name,date,q){
+    var ks=[]; if(sid) ks.push(aiItemKey(sid)); ks.push(aiItemKey(0,name));
+    ks.forEach(function(k){ if(!last[k]||date>last[k]) last[k]=date; if(date>=cut90) sold90[k]=(sold90[k]||0)+q; });
+  }
+  data.forEach(function(e){ if(e&&e.date&&e.type==="sale"&&!e.adj) mark(e.sid,e.name,e.date,e.qty||0); });
+  rep.forEach(function(r0){ (r0.parts||[]).forEach(function(pp){ if(r0.date) mark(pp.sid,pp.name,r0.date,pp.qty||0); }); });
+  var radar=[], capAll=0, capDead=0, capSlow=0;
+  inv.forEach(function(it){
+    var q=it.qty||0, w=it.whole||0, cap=q*w; capAll+=cap;
+    if(q<=0) return;
+    var k1=aiItemKey(it.id), k2=aiItemKey(0,it.name);
+    var ls=last[k1]||last[k2]||"", s90=sold90[k1]||sold90[k2]||0;
+    var added=(it.id>1e12&&it.id<4e12)?ymd(new Date(it.id)):"";
+    var ref=ls||added, idle=ref?(tdn-aiDn(ref)):null;
+    var rate=s90/90, cover=rate>0?q/rate:Infinity, st="ok";
+    if(!ls && idle!==null && idle<30) st="new";
+    else if(idle===null? true : idle>=aiDead) st="dead";
+    else if(idle>=Math.round(aiDead/2) || cover>240) st="slow";
+    if(st==="ok" && s90>=3 && cover<14) st="low";
+    if(st==="dead") capDead+=cap; else if(st==="slow") capSlow+=cap;
+    var profitUnit=(it.retail||0)-w;
+    radar.push({id:it.id,name:it.name,cat:it.cat,qty:q,cost:w,retail:it.retail||0,cap:cap,last:ls,idle:idle,sold90:s90,cover:cover,st:st,unitProfit:profitUnit});
+  });
+  radar.sort(function(a,b){ var o={dead:0,slow:1,low:2,"new":3,ok:4}; return (o[a.st]-o[b.st])||(b.cap-a.cap); });
+  K.radar=radar; K.capAll=capAll; K.capDead=capDead; K.capSlow=capSlow;
+  K.deadShare=capAll>0?capDead/capAll:0;
+  K.nDead=radar.filter(function(x){return x.st==="dead";}).length;
+  K.nSlow=radar.filter(function(x){return x.st==="slow";}).length;
+  K.nLow=radar.filter(function(x){return x.st==="low";}).length;
+
+  /* ---------- الحكم النهائي ---------- */
+  var enough=K.tx>=8 && rev>0;
+  var sc=0;
+  if(net>0) sc+=20+Math.min(20,Math.max(0,K.nm)*100); 
+  sc+=Math.min(15,Math.max(0,K.gm)/0.3*15);
+  sc+=15*Math.max(0,Math.min(1,(1-K.er)/0.7));
+  sc+=15*(1-Math.min(1,K.deadShare*2));
+  sc+=(K.revGrowth===null?5:(K.revGrowth>=0?10:(K.revGrowth>=-0.15?5:0)));
+  sc+=5*(1-Math.min(1,rev>0?recv/rev:0));
+  sc=Math.round(Math.max(0,Math.min(100,sc)));
+  var v;
+  if(!enough) v={k:"na",c:"var(--mut)",t:aiL("بيانات غير كافية","Not enough data"),d:aiL("سجّل مبيعات أكثر (8 عمليات على الأقل في الفترة) ليصبح الحكم دقيقاً.","Record more sales (at least 8 in the period) for a reliable verdict.")};
+  else if(net<0){ sc=Math.min(sc,30); v={k:"loss",c:"var(--bad)",t:aiL("المحل خاسر في هذه الفترة","Operating at a loss"),d:aiL("المصاريف والتكاليف أكبر من الأرباح.","Costs and expenses exceed profit.")}; }
+  else if(sc>=75) v={k:"great",c:"var(--ok)",t:aiL("المحل ناجح","Healthy & successful"),d:aiL("ربحية جيدة ومصاريف ومخزون تحت السيطرة.","Good profitability with controlled costs and stock.")};
+  else if(sc>=55) v={k:"good",c:"var(--ok)",t:aiL("المحل رابح ومستقر","Profitable & stable"),d:aiL("يربح لكن هناك نقاط يمكن تحسينها (انظر النصائح).","Profitable, with areas to improve (see tips).")};
+  else if(sc>=35) v={k:"mid",c:"var(--warn)",t:aiL("ربح ضعيف يحتاج تحسيناً","Weak profit — needs work"),d:aiL("الربح موجود لكنه هش ويتأثر بسرعة بأي ضغط.","Profit exists but is fragile.")};
+  else v={k:"bad",c:"var(--bad)",t:aiL("المحل متعثر","Struggling"),d:aiL("الأرقام تشير إلى مخاطر مالية، راجع النصائح فوراً.","Numbers show financial risk — review the tips now.")};
+  K.score=sc; K.verdict=v; K.enough=enough;
+  K.tips=aiTips(K);
+  return K;
+}
+
+/* ---------- النصائح (قواعد تعتمد على الأرقام) ---------- */
+function aiTips(K){
+  var T=[], pr=function(l,a,e,lvl){ T.push({l:lvl,t:aiL(a,e)}); };
+  if(!K.enough){ pr(0,"النصائح تصبح أدق مع تسجيل مبيعات يومياً ومصاريف المحل كاملة (إيجار، رواتب، كهرباء).","Tips get sharper once you log sales daily and ALL shop expenses (rent, wages, power).","i"); return T; }
+  if(K.net<0) pr(0,"المحل يخسر: ابدأ بأكبر بند مصروف ("+(K.exps[0]?K.exps[0].name:"—")+") وبرأس المال الراكد قبل أي شيء.","The shop is losing money: start with the biggest expense ("+(K.exps[0]?K.exps[0].name:"—")+") and stuck capital.","h");
+  if(K.gm<0.15) pr(0,"هامش الربح الإجمالي "+aiPct(K.gm)+" فقط. راجع أسعار البيع أو اشترِ بسعر جملة أفضل؛ الهدف الصحي في محلات الموبايل غالباً 20% فأكثر.","Gross margin is only "+aiPct(K.gm)+". Raise prices or negotiate better wholesale cost; 20%+ is a common healthy target.","h");
+  if(K.er>0.5) pr(0,"المصاريف تأكل "+aiPct(K.er)+" من الربح الإجمالي. قلّل أو أعد التفاوض على أكبر البنود.","Expenses consume "+aiPct(K.er)+" of gross profit. Trim or renegotiate the largest items.","h");
+  else if(K.exps.length && K.exp>0 && K.exps[0].amt/K.exp>0.5) pr(0,"بند «"+K.exps[0].name+"» وحده "+aiPct(K.exps[0].amt/K.exp)+" من المصاريف؛ راقبه.","The “"+K.exps[0].name+"” line alone is "+aiPct(K.exps[0].amt/K.exp)+" of expenses; watch it.","m");
+  if(K.capAll>0 && K.deadShare>0.2) pr(0,"رأس مال راكد "+fmt(K.capDead)+" ("+aiPct(K.deadShare)+" من المخزون). اعمل عروضاً/حزماً على الراكد أو أرجعه للمورد، وأوقف شراء أصناف مشابهة.","Dead stock ties up "+fmt(K.capDead)+" ("+aiPct(K.deadShare)+" of stock). Bundle/discount it or return it to suppliers, and stop re-buying similar items.","h");
+  else if(K.nSlow>0) pr(0,K.nSlow+" صنف بطيء الحركة ("+fmt(K.capSlow)+")؛ لا تعد شراءه قبل أن يُباع.","Slow-moving items: "+K.nSlow+" ("+fmt(K.capSlow)+"); do not restock before they sell.","m");
+  if(K.nLow>0) pr(0,K.nLow+" صنف مطلوب وقارب على النفاد؛ أعد طلبه لتجنّب خسارة مبيعات.","Fast sellers running low: "+K.nLow+"; reorder to avoid lost sales.","m");
+  if(K.revGrowth!==null && K.revGrowth<-0.15) pr(0,"الإيرادات انخفضت "+aiPct(-K.revGrowth)+" عن الفترة السابقة. ابحث عن السبب: منافس، نقص بضاعة، أو موسم.","Revenue fell "+aiPct(-K.revGrowth)+" vs the previous period. Check competition, stock-outs, or seasonality.","h");
+  else if(K.revGrowth!==null && K.revGrowth>0.15) pr(0,"نمو جيد: الإيرادات +"+aiGr(K.revGrowth)+" عن الفترة السابقة. حافظ على ما نجح.","Good growth: revenue +"+aiGr(K.revGrowth)+" vs the previous period. Keep doing what works.","g");
+  if(K.rev>0 && K.recv/K.rev>0.25) pr(0,"ديون الزبائن "+fmt(K.recv)+" ("+aiPct(K.recv/K.rev)+" من إيراد الفترة). حصّلها وقلّل البيع الآجل.","Customer debts are "+fmt(K.recv)+" ("+aiPct(K.recv/K.rev)+" of period revenue). Collect and limit credit sales.","h");
+  if(K.rev>0 && (K.ret+K.dmg)/K.rev>0.05) pr(0,"المرتجعات والتالف "+aiPct((K.ret+K.dmg)/K.rev)+" من المبيعات (مرتفعة). راجع جودة الموردين وطريقة الفحص قبل البيع.","Returns & damage are "+aiPct((K.ret+K.dmg)/K.rev)+" of sales (high). Review supplier quality and pre-sale checks.","m");
+  if(K.rev>0 && K.disc/K.rev>0.03) pr(0,"الحسومات "+aiPct(K.disc/K.rev)+" من الإيراد؛ ضع سقفاً للحسم.","Discounts are "+aiPct(K.disc/K.rev)+" of revenue; set a discount cap.","m");
+  if(K.cats.length>1){ var tp=0; K.cats.forEach(function(c){ if(c.profit>0) tp+=c.profit; });
+    if(tp>0 && K.cats[0].profit/tp>0.6) pr(0,"فئة «"+catName(K.cats[0].cat)+"» تمثل "+aiPct(K.cats[0].profit/tp)+" من الأرباح؛ اعتماد كبير على فئة واحدة.","Category “"+catName(K.cats[0].cat)+"” is "+aiPct(K.cats[0].profit/tp)+" of profit — heavy single-category dependence.","m"); }
+  var wd=K.wd.filter(function(x){return x.avg!==0;});
+  if(wd.length>=5){ var s=wd.slice().sort(function(a,b){return b.avg-a.avg;}), dn=isEn()?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    pr(0,"أفضل يوم ربحاً: "+dn[s[0].d]+" — أضعف يوم: "+dn[s[s.length-1].d]+". ركّز العروض على اليوم الضعيف.","Best profit day: "+dn[s[0].d]+" — weakest: "+dn[s[s.length-1].d]+". Aim promos at the weak day.","i"); }
+  if(!T.length) pr(0,"لا توجد مخاطر واضحة في الأرقام الحالية. استمر وراقب الراكد شهرياً.","No clear risks in the current numbers. Keep going and review dead stock monthly.","g");
+  return T;
+}
+
+/* ---------- الرسم ---------- */
+function aiRadarRow(x){
+  var en=isEn(), col={dead:"var(--bad)",slow:"var(--warn)",low:"var(--pri)","new":"var(--mut)",ok:"var(--ok)"}[x.st];
+  var lab={dead:aiL("راكد","Dead"),slow:aiL("بطيء","Slow"),low:aiL("قارب النفاد","Low"),"new":aiL("جديد","New"),ok:aiL("جيد","OK")}[x.st];
+  var idle=x.idle===null?aiL("لم يُبع قط","Never sold"):(x.idle+" "+aiL("يوم بلا بيع","d idle"));
+  return '<div class="item" style="display:block;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.name)+'</b>'+
+    '<span style="color:'+col+';font-weight:700;font-size:12px;white-space:nowrap">'+lab+'</span></div>'+
+    '<small>'+idle+' · '+aiL("الكمية","Qty")+' '+x.qty+' · '+aiL("مبيع 90 يوم","sold 90d")+' '+x.sold90+
+    '<span class="prf"> · '+aiL("رأس المال","Capital")+' '+fmt(x.cap)+'</span></small></div>';
+}
+function renderAI(){
+  var vw=$("vAI"); if(!vw||vw.style.display==="none") return;
+  var en=isEn(), K=aiCompute(), v=K.verdict, hide=wkHidePrf();
+  $("aiPer").value=String(aiDays); $("aiDead").value=String(aiDead);
+  $("aiRange").textContent=(aiDays===0?aiL("كل الفترات","All time"):(K.lo+" → "+K.hi));
+  var bar='<div style="height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px"><div style="height:100%;width:'+K.score+'%;background:'+v.c+'"></div></div>';
+  $("aiVerdict").innerHTML='<div style="border-inline-start:5px solid '+v.c+';padding-inline-start:12px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:19px;color:'+v.c+'">'+v.t+'</b>'+
+    (K.enough?'<b style="font-size:22px">'+K.score+'<small style="font-size:12px;font-weight:600">/100</small></b>':'')+'</div>'+
+    '<small style="display:block;margin-top:4px">'+v.d+'</small>'+(K.enough?bar:'')+'</div>'+
+    '<p class="hint" style="margin-top:10px">'+aiL("الحكم يعتمد على الأرقام المسجّلة فقط. لتحصل على نتيجة صادقة سجّل كل المصاريف (إيجار، رواتب، كهرباء) ضمن «المصاريف».","The verdict uses recorded numbers only. For an honest result, log ALL expenses (rent, wages, power) under Expenses.")+'</p>';
+  var gC=function(n){ return n>=0?"ok":"bad"; };
+  $("aiKpi").innerHTML=
+    stCard(aiL("الإيرادات","Revenue"),fmt(K.rev))+
+    stCard(aiL("المصاريف","Expenses"),fmt(K.exp),"",1)+
+    stCard(aiL("هامش الربح الإجمالي","Gross margin"),aiPct(K.gm),"",1)+
+    stCard(aiL("صافي الربح","Net profit"),fmt(K.net),gC(K.net),1)+
+    stCard(aiL("نمو الإيراد","Revenue growth"),K.revGrowth===null?"—":((K.revGrowth>=0?"+":"")+aiGr(K.revGrowth)),K.revGrowth===null?"":gC(K.revGrowth))+
+    stCard(aiL("ديون الزبائن","Customer debts"),fmt(K.recv));
+  /* رادار */
+  $("aiRadarKpi").innerHTML=
+    stCard(aiL("رأس المال الراكد","Dead capital"),fmt(K.capDead),K.capDead>0?"bad":"",1)+
+    stCard(aiL("أصناف راكدة","Dead items"),String(K.nDead),K.nDead?"bad":"")+
+    stCard(aiL("أصناف بطيئة","Slow items"),String(K.nSlow))+
+    stCard(aiL("قاربت على النفاد","Running low"),String(K.nLow));
+  var list=K.radar.filter(function(x){ return aiRadarF==="all"? (x.st!=="ok"&&x.st!=="new") : x.st===aiRadarF; });
+  var box=$("aiRadarList");
+  if(!list.length) box.innerHTML='<div class="empty">'+aiL("لا توجد أصناف في هذه الفئة","No items in this group")+'</div>';
+  else { box.innerHTML=list.slice(0,AI_LIMIT).map(aiRadarRow).join("");
+    if(list.length>AI_LIMIT) box.appendChild(_moreBtn(list.length-AI_LIMIT,function(){ AI_LIMIT+=PG.inv; renderAI(); })); }
+  document.querySelectorAll("#aiRadarTabs button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-r")===aiRadarF); });
+  /* نصائح */
+  var ic2={h:"alert",m:"info",i:"info",g:"bolt"}, cc={h:"var(--bad)",m:"var(--warn)",i:"var(--pri)",g:"var(--ok)"};
+  $("aiTips").innerHTML=K.tips.map(function(t){ return '<div class="item" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0"><span style="color:'+cc[t.l]+';flex:none;margin-top:2px">'+ic(ic2[t.l])+'</span><span style="line-height:1.6">'+esc(t.t)+'</span></div>'; }).join("");
+  /* أفضل الأصناف والفئات */
+  var top=K.items.slice(0,5).map(function(x){ return '<div class="item" style="padding:6px 0"><span>'+esc(x.name)+' <small>×'+x.qty+'</small></span><b class="ok prf">'+fmt(x.profit)+'</b></div>'; }).join("");
+  $("aiTop").innerHTML=top||'<div class="empty">'+aiL("لا توجد مبيعات","No sales")+'</div>';
+  $("aiMon").innerHTML=stChart(K.months.map(function(m){return m.net;}),K.months.map(function(m){return m.m.slice(5);}),
+    K.months.map(function(m){ return m.m+" · "+aiL("صافي: ","Net: ")+fmt(m.net)+" · "+aiL("إيراد: ","Revenue: ")+fmt(m.rev); }));
+}
+
+/* ---------- التصدير للذكاء الاصطناعي ---------- */
+function aiBuildExport(){
+  var K=aiCompute(), sn=shopProfile.name||"";
+  return {
+    note:"Exported from Star POS. No customer names or phone numbers are included.",
+    shop:{name:sn,currency:curSymbol,generated:new Date().toISOString().slice(0,10)},
+    period:{from:K.lo,to:K.hi,days:K.days},
+    summary:{revenue:aiR2(K.rev),grossProfit:aiR2(K.gp),grossMarginPct:aiR2(K.gm*100),expenses:aiR2(K.exp),netProfit:aiR2(K.net),netMarginPct:aiR2(K.nm*100),
+      returnsValue:aiR2(K.ret),damagedCost:aiR2(K.dmg),discounts:aiR2(K.disc),customerDebtsOutstanding:aiR2(K.recv),
+      prevPeriodRevenue:aiR2(K.prevRev),prevPeriodNet:aiR2(K.prevNet),transactions:K.tx,
+      appScore:K.score,appVerdict:K.verdict.t},
+    stock:{totalCapitalAtCost:aiR2(K.capAll),deadCapital:aiR2(K.capDead),slowCapital:aiR2(K.capSlow),deadThresholdDays:aiDead},
+    monthly12:K.months,
+    categories:K.cats.map(function(c){return {category:catName(c.cat),revenue:aiR2(c.rev),profit:aiR2(c.profit),qty:c.qty};}),
+    topItemsByProfit:K.items.slice(0,25).map(function(x){return {item:x.name,category:catName(x.cat),qty:x.qty,revenue:aiR2(x.rev),profit:aiR2(x.profit)};}),
+    expensesByType:K.exps.slice(0,25).map(function(x){return {type:x.name,total:aiR2(x.amt),count:x.n};}),
+    weekdayAvgProfit:K.wd.map(function(x){return {weekday:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.d],avgProfit:aiR2(x.avg)};}),
+    inventoryRadar:K.radar.map(function(x){return {item:x.name,category:catName(x.cat),qty:x.qty,unitCost:x.cost,unitPrice:x.retail,capital:aiR2(x.cap),lastSale:x.last||null,idleDays:x.idle,sold90d:x.sold90,status:x.st};})
+  };
+}
+function aiPrompt(obj){
+  var ar=!isEn();
+  var intro=ar?
+"أنت محلل أعمال خبير بمحلات الموبايل والإكسسوارات والصيانة. هذه بيانات محلي مُصدَّرة من برنامج Star POS (العملة: "+curSymbol+").\n\nالمطلوب بالعربية وبشكل عملي ومختصر:\n1) حكمك: هل المحل ناجح أم لا، ولماذا (بالأرقام).\n2) أكبر 3 مشاكل مالية وأكبر 3 فرص.\n3) خطة للمواد الراكدة: ماذا أبيع بخصم وماذا أرجع للمورد وماذا أوقف شراءه.\n4) تحليل المصاريف وأين يمكن التوفير.\n5) توصيات تسعير وهوامش لأهم الأصناف.\n6) خطة عمل لـ 30 يوماً مرتبة حسب الأولوية.\nإن كانت المعلومات ناقصة (مثل غياب الإيجار والرواتب) فاذكر ذلك واسألني.\n\nالبيانات (JSON):\n":
+"You are a business analyst expert in mobile-phone/accessory/repair shops. Below is my shop data exported from Star POS (currency: "+curSymbol+").\n\nPlease answer concisely and practically:\n1) Verdict: is the shop successful, and why (with numbers).\n2) Top 3 financial problems and top 3 opportunities.\n3) Dead-stock plan: what to discount, return to suppliers, or stop buying.\n4) Expense analysis and where to save.\n5) Pricing/margin recommendations for key items.\n6) A prioritized 30-day action plan.\nIf information is missing (e.g. rent or wages not recorded), say so and ask me.\n\nData (JSON):\n";
+  return intro+JSON.stringify(obj);
+}
+function aiCsv(rows){
+  return "\ufeff"+rows.map(function(r){ return r.map(function(c){ c=(c===null||c===undefined)?"":String(c); return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(","); }).join("\r\n");
+}
+function aiToast(msg){ var e=$("aiMsg"); if(!e) return; e.textContent=msg; e.style.display=""; clearTimeout(aiToast._t); aiToast._t=setTimeout(function(){ e.style.display="none"; },4000); }
+function aiCopy(txt){
+  function fb(){ try{ var ta=document.createElement("textarea"); ta.value=txt; ta.style.cssText="position:fixed;opacity:0;top:0"; document.body.appendChild(ta); ta.select(); var ok=document.execCommand("copy"); document.body.removeChild(ta); return ok; }catch(e){ return false; } }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ aiToast(aiL("تم النسخ — الصقه في ChatGPT أو Claude أو Gemini","Copied — paste it into ChatGPT, Claude or Gemini")); },function(){ aiToast(fb()?aiL("تم النسخ","Copied"):aiL("تعذّر النسخ، استخدم التحميل","Copy failed, use download")); }); }
+  else aiToast(fb()?aiL("تم النسخ — الصقه في ChatGPT أو Claude أو Gemini","Copied — paste it into ChatGPT, Claude or Gemini"):aiL("تعذّر النسخ، استخدم التحميل","Copy failed, use download"));
+}
+function aiDownload(txt,name,mime){
+  try{
+    var f=null; try{ f=new File([txt],name,{type:mime}); }catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){
+      navigator.share({files:[f],title:name}).catch(function(){}); return;
+    }
+    var u=URL.createObjectURL(new Blob([txt],{type:mime})), a=document.createElement("a");
+    a.href=u; a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(u); },2000);
+    aiToast(aiL("تم تحميل الملف: ","File downloaded: ")+name);
+  }catch(e){ aiToast(aiL("تعذّر التحميل، استخدم زر النسخ","Download failed, use Copy")); }
+}
+function aiStamp(){ return today(); }
+(function(){
+  var w=function(id,fn){ var e=$(id); if(e) e.onclick=fn; };
+  w("nA",function(){ setView("a"); });
+  w("aiCopyBtn",function(){ aiCopy(aiPrompt(aiBuildExport())); });
+  w("aiJsonBtn",function(){ aiDownload(JSON.stringify(aiBuildExport(),null,2),"star-analysis-"+aiStamp()+".json","application/json"); });
+  w("aiCsvInv",function(){ var K=aiCompute(), rows=[["item","category","qty","unit_cost","unit_price","capital","last_sale","idle_days","sold_90d","status"]];
+    K.radar.forEach(function(x){ rows.push([x.name,catName(x.cat),x.qty,x.cost,x.retail,aiR2(x.cap),x.last,x.idle===null?"":x.idle,x.sold90,x.st]); });
+    aiDownload(aiCsv(rows),"star-inventory-radar-"+aiStamp()+".csv","text/csv"); });
+  w("aiCsvSales",function(){ var rows=[["date","type","item","category","qty","unit_price","unit_cost","line_total","line_profit"]];
+    data.forEach(function(e){ if(!e||!e.date||(e.type!=="sale"&&e.type!=="mnt"&&e.type!=="ret")) return; var q=e.qty||0, p=e.price||0, c=e.cost||0, sg=e.type==="ret"?-1:1;
+      rows.push([e.date,e.type,e.name,catName(e.cat),q,p,c,aiR2(sg*p*q),aiR2(sg*(p-c)*q)]); });
+    data.forEach(function(e){ if(e&&e.type==="exp") rows.push([e.date,"expense",e.reason||e.name,"",1,e.amt,0,aiR2(-e.amt),aiR2(-e.amt)]); });
+    aiDownload(aiCsv(rows),"star-transactions-"+aiStamp()+".csv","text/csv"); });
+  var per=$("aiPer"); if(per) per.onchange=function(){ aiDays=parseInt(per.value,10)||0; AI_LIMIT=12; renderAI(); };
+  var dd=$("aiDead"); if(dd) dd.onchange=function(){ aiDead=parseInt(dd.value,10)||90; AI_LIMIT=12; renderAI(); };
+  document.querySelectorAll("#aiRadarTabs button").forEach(function(b){ b.onclick=function(){ aiRadarF=b.getAttribute("data-r"); AI_LIMIT=12; renderAI(); }; });
 })();
 
 </script>
