@@ -2222,6 +2222,8 @@ if(window.matchMedia){ try{ matchMedia("(prefers-color-scheme: dark)").addEventL
     <div><label data-i18n="lbl_whole">سعر الجملة</label><input id="iwhole" type="number" inputmode="decimal" min="0"></div>
     <div><label data-i18n="lbl_retail">سعر المفرق</label><input id="iretail" type="number" inputmode="decimal" min="0"></div>
   </div>
+  <label data-i18n="lbl_min">الحد الأدنى للتنبيه (اختياري)</label>
+  <input id="imin" type="number" inputmode="numeric" min="0" placeholder="2">
   <div class="barcode-feat" style="margin-top:8px">
     <label style="margin-top:0" data-i18n="lbl_barcode">رمز الباركود (امسحه بالماسح أو اكتبه يدوياً)</label>
     <input id="ibarcode" placeholder="مثال: 628100123456" autocomplete="off">
@@ -2374,11 +2376,8 @@ if(window.matchMedia){ try{ matchMedia("(prefers-color-scheme: dark)").addEventL
 <div class="card"><h2><svg class="i"><use href="#i-package"/></svg> <span data-i18n="ai_top">الأكثر ربحاً في الفترة</span></h2><div id="aiTop"></div></div>
 <div class="card prf"><h2><svg class="i"><use href="#i-trend"/></svg> <span data-i18n="ai_mon">صافي الربح — آخر 12 شهراً</span></h2><div class="chart-wrap" id="aiMon"></div></div>
 <div class="card"><h2><svg class="i"><use href="#i-share"/></svg> <span data-i18n="ai_export">تصدير للتحليل بالذكاء الاصطناعي</span></h2>
-  <p class="hint" data-i18n="ai_export_hint">انسخ البيانات مع تعليمات جاهزة والصقها في ChatGPT أو Claude أو Gemini. لا تتضمن أسماء الزبائن ولا أرقام هواتفهم.</p>
-  <button class="add" id="aiCopyBtn" style="margin-top:6px" data-i18n="ai_copy">نسخ للذكاء الاصطناعي (تعليمات + بيانات)</button>
-  <button class="add sec" id="aiJsonBtn" data-i18n="ai_json">تحميل ملف JSON</button>
-  <button class="add sec" id="aiCsvInv" data-i18n="ai_csv_inv">تحميل CSV: المخزون والراكد</button>
-  <button class="add sec" id="aiCsvSales" data-i18n="ai_csv_s">تحميل CSV: كل الحركات</button>
+  <p class="hint" data-i18n="ai_export_hint">يُنشأ ملف نصي يحتوي التعليمات والبيانات جاهزاً للذكاء الاصطناعي (ChatGPT أو Claude أو Gemini): أرفقه في المحادثة بدل نسخ البيانات ولصقها. لا يتضمن أسماء الزبائن ولا أرقام هواتفهم.</p>
+  <button class="add" id="aiShareBtn" style="margin-top:6px"><svg class="i"><use href="#i-share"/></svg> <span data-i18n="ai_share">مشاركة للذكاء الاصطناعي (ملف نصي)</span></button>
   <p class="hint" id="aiMsg" style="display:none;color:var(--ok);font-weight:700"></p>
 </div>
 </div>
@@ -2704,7 +2703,8 @@ var I18N = {
     tab_mnt: "الصيانة",
     tab_rep: "التقارير", sub_rep: "التقارير", sub_stat: "الإحصائيات", sub_ai: "التحليل", lbl_audit_sec: "نوع الجرد", lbl_audit_per: "الفترة",
     tab_notif: "الإشعارات", h2_notifs: "الإشعارات والتنبيهات", hint_notifs: "اضغط على أي إشعار لإخفائه وتأكيد قراءته.", btn_clear_notifs: "مسح الكل", empty_notifs: "لا توجد إشعارات جديدة حالياً",
-    tab_stat: "الإحصائيات", tab_ai: "التحليل الذكي", ai_period: "فترة التحليل", ai_dead_th: "اعتبر المادة راكدة بعد", ai_tips: "نصائح مبنية على أرقامك", ai_radar: "رادار المواد الراكدة", ai_f_all: "الكل", ai_f_dead: "راكد", ai_f_slow: "بطيء", ai_f_low: "قارب النفاد", ai_top: "الأكثر ربحاً في الفترة", ai_mon: "صافي الربح — آخر 12 شهراً", ai_export: "تصدير للتحليل بالذكاء الاصطناعي", ai_export_hint: "انسخ البيانات مع تعليمات جاهزة والصقها في ChatGPT أو Claude أو Gemini. لا تتضمن أسماء الزبائن ولا أرقام هواتفهم.", ai_copy: "نسخ للذكاء الاصطناعي (تعليمات + بيانات)", ai_json: "تحميل ملف JSON", ai_csv_inv: "تحميل CSV: المخزون والراكد", ai_csv_s: "تحميل CSV: كل الحركات", h2_inv_arch: "أرشيف الفواتير", h2_stat_mon: "الأرباح الشهرية", h2_stat_yr: "الأرباح السنوية", h2_stat_top: "أكثر القطع مبيعاً", lbl_stat_year: "السنة", st_top_m: "هذا الشهر", st_top_y: "السنة المختارة", st_top_a: "كل الفترات",
+    tab_stat: "الإحصائيات", tab_ai: "التحليل الذكي", ai_period: "فترة التحليل", ai_dead_th: "اعتبر المادة راكدة بعد", ai_tips: "نصائح مبنية على أرقامك", ai_radar: "رادار المواد الراكدة", ai_f_all: "الكل", ai_f_dead: "راكد", ai_f_slow: "بطيء", ai_f_low: "قارب النفاد", ai_top: "الأكثر ربحاً في الفترة", ai_mon: "صافي الربح — آخر 12 شهراً", ai_export: "تصدير للتحليل بالذكاء الاصطناعي", ai_export_hint: "يُنشأ ملف نصي يحتوي التعليمات والبيانات جاهزاً للذكاء الاصطناعي (ChatGPT أو Claude أو Gemini): أرفقه في المحادثة بدل نسخ البيانات ولصقها. لا يتضمن أسماء الزبائن ولا أرقام هواتفهم.",
+    ai_share: "مشاركة للذكاء الاصطناعي (ملف نصي)", ai_copy: "نسخ للذكاء الاصطناعي (تعليمات + بيانات)", ai_json: "تحميل ملف JSON", ai_csv_inv: "تحميل CSV: المخزون والراكد", ai_csv_s: "تحميل CSV: كل الحركات", h2_inv_arch: "أرشيف الفواتير", h2_stat_mon: "الأرباح الشهرية", h2_stat_yr: "الأرباح السنوية", h2_stat_top: "أكثر القطع مبيعاً", lbl_stat_year: "السنة", st_top_m: "هذا الشهر", st_top_y: "السنة المختارة", st_top_a: "كل الفترات",
     tab_set: "الإعدادات",
     sg_adv: "ميزات متقدمة", sg_adv_d: "العملة الثانوية وتفعيل الباركود", lbl_barcode_toggle: "تفعيل الباركود", lbl_barcode_toggle_d: "إظهار أو إخفاء ميزة مسح الباركود في المبيعات والمخزون",
     sg_sec: "العملة الثانوية", sg_sec_d: "عرض الفاتورة بعملة ثانية وسعر الصرف",
@@ -2737,6 +2737,7 @@ var I18N = {
     lbl_price: "سعر البيع",
     lbl_cost_price: "سعر الشراء",
     lbl_qty: "الكمية",
+    lbl_min: "الحد الأدنى للتنبيه (اختياري)",
     lbl_amt: "المبلغ",
     lbl_exp_reason: "سبب المصروف",
     ph_exp_reason: "مثال: فاتورة كهرباء، أجرة نقل، شراء أدوات...",
@@ -2970,7 +2971,8 @@ var I18N = {
     tab_mnt: "Repairs",
     tab_rep: "Reports", sub_rep: "Reports", sub_stat: "Stats", sub_ai: "Analysis", lbl_audit_sec: "Audit Type", lbl_audit_per: "Period",
     tab_notif: "Alerts", h2_notifs: "Notifications & Alerts", hint_notifs: "Tap any notification to dismiss it.", btn_clear_notifs: "Clear All", empty_notifs: "No new notifications right now",
-    tab_stat: "Stats", tab_ai: "Smart Analysis", ai_period: "Analysis period", ai_dead_th: "Mark dead after", ai_tips: "Tips from your numbers", ai_radar: "Dead-Stock Radar", ai_f_all: "All", ai_f_dead: "Dead", ai_f_slow: "Slow", ai_f_low: "Running low", ai_top: "Most profitable in period", ai_mon: "Net profit — last 12 months", ai_export: "Export for AI analysis", ai_export_hint: "Copy the data with a ready prompt and paste it into ChatGPT, Claude or Gemini. No customer names or phone numbers are included.", ai_copy: "Copy for AI (prompt + data)", ai_json: "Download JSON file", ai_csv_inv: "Download CSV: stock & dead items", ai_csv_s: "Download CSV: all transactions", h2_inv_arch: "Invoice Archive", h2_stat_mon: "Monthly Profit", h2_stat_yr: "Yearly Profit", h2_stat_top: "Top Selling Items", lbl_stat_year: "Year", st_top_m: "This month", st_top_y: "Selected year", st_top_a: "All time",
+    tab_stat: "Stats", tab_ai: "Smart Analysis", ai_period: "Analysis period", ai_dead_th: "Mark dead after", ai_tips: "Tips from your numbers", ai_radar: "Dead-Stock Radar", ai_f_all: "All", ai_f_dead: "Dead", ai_f_slow: "Slow", ai_f_low: "Running low", ai_top: "Most profitable in period", ai_mon: "Net profit — last 12 months", ai_export: "Export for AI analysis", ai_export_hint: "Creates a text file with a ready prompt and your data for AI (ChatGPT, Claude or Gemini): attach it to the chat instead of copy-pasting. No customer names or phone numbers are included.",
+    ai_share: "Share for AI (text file)", ai_copy: "Copy for AI (prompt + data)", ai_json: "Download JSON file", ai_csv_inv: "Download CSV: stock & dead items", ai_csv_s: "Download CSV: all transactions", h2_inv_arch: "Invoice Archive", h2_stat_mon: "Monthly Profit", h2_stat_yr: "Yearly Profit", h2_stat_top: "Top Selling Items", lbl_stat_year: "Year", st_top_m: "This month", st_top_y: "Selected year", st_top_a: "All time",
     tab_set: "Settings",
     sg_adv: "Advanced Features", sg_adv_d: "Secondary currency & barcode scanner", lbl_barcode_toggle: "Enable Barcode", lbl_barcode_toggle_d: "Show or hide barcode scanning in Sales and Inventory",
     sg_sec: "Secondary Currency", sg_sec_d: "Show invoices in a second currency with exchange rate",
@@ -3003,6 +3005,7 @@ var I18N = {
     lbl_price: "Sale Price",
     lbl_cost_price: "Cost Price",
     lbl_qty: "Quantity",
+    lbl_min: "Low-stock alert level (optional)",
     lbl_amt: "Amount",
     lbl_exp_reason: "Expense reason",
     ph_exp_reason: "e.g. Electricity bill, transport, supplies...",
@@ -3562,16 +3565,16 @@ function updateStockDisplay(){
     if(badge) badge.style.display="inline-block";
     if(countTxt){
       countTxt.textContent=it.qty + " " + t("txt_pieces");
-      countTxt.className=it.qty<=0?"bad":(it.qty<=2?"low":"ok");
+      countTxt.className=it.qty<=0?"bad":(it.qty<=invMin(it)?"low":"ok");
     }
     if(badge){
       badge.textContent=t("txt_available")+" "+it.qty;
-      badge.style.background=it.qty<=0?"rgba(214,60,60,0.15)":(it.qty<=2?"rgba(255,107,107,0.15)":"rgba(20,145,90,0.15)");
-      badge.style.color=it.qty<=0?"var(--bad)":(it.qty<=2?"var(--bad)":"var(--ok)");
+      badge.style.background=it.qty<=0?"rgba(214,60,60,0.15)":(it.qty<=invMin(it)?"rgba(255,107,107,0.15)":"rgba(20,145,90,0.15)");
+      badge.style.color=it.qty<=0?"var(--bad)":(it.qty<=invMin(it)?"var(--bad)":"var(--ok)");
     }
     if(hint){
       hint.textContent="("+t("txt_available")+" "+it.qty+")";
-      hint.style.color=it.qty<=0?"var(--bad)":(it.qty<=2?"var(--bad)":"var(--mut)");
+      hint.style.color=it.qty<=0?"var(--bad)":(it.qty<=invMin(it)?"var(--bad)":"var(--mut)");
     }
   } else {
     if(box) box.style.display="none";
@@ -4242,19 +4245,25 @@ $("iAdd").onclick=function(){
   if(isNaN(w)){ $("iwhole").focus(); return; }
   if(isNaN(r)){ $("iretail").focus(); return; }
   var c=$("icat").value, bc=($("ibarcode")?$("ibarcode").value.trim():"");
+  var mn=parseInt(($("imin")?$("imin").value:"")); if(isNaN(mn)||mn<0) mn=null;
   var ex=inv.filter(function(i){return (bc&&i.barcode===bc)||(i.name===n&&i.cat===c)})[0];
   if(ex){
     ex.qty+=q; ex.whole=w; ex.retail=r; if(bc) ex.barcode=bc;
+    if(mn!==null) ex.min=mn;
   } else {
-    inv.push({id:Date.now(),name:n,cat:c,qty:q,whole:w,retail:r,barcode:bc});
+    var ni={id:Date.now(),name:n,cat:c,qty:q,whole:w,retail:r,barcode:bc};
+    if(mn!==null) ni.min=mn;
+    inv.push(ni);
   }
   save();
-  ["iname","iwhole","iretail","ibarcode"].forEach(function(i){var el=$(i);if(el)el.value=""});
+  ["iname","iwhole","iretail","ibarcode","imin"].forEach(function(i){var el=$(i);if(el)el.value=""});
   $("iqty").value=1;
   renderAll();
   updateItemsForSelectedCategory();
 };
 
+/* الحد الأدنى للتنبيه: قيمة الصنف إن وُجدت، وإلا 2 (السلوك الافتراضي السابق) */
+function invMin(it){ var m=it&&it.min; return (typeof m==="number"&&isFinite(m)&&m>=0)?m:2; }
 function stk(id,d){ var it=inv.filter(function(i){return i.id===id})[0]; if(!it) return; it.qty=Math.max(0,it.qty+d); save(); renderAll(); }
 
 /* ===== تعديل صنف في المخزون ===== */
@@ -4270,6 +4279,7 @@ function invEditBuild(){
     +'<div class="row"><div><label id="ieLq"></label><input id="ieQty" type="number" inputmode="numeric" min="0"></div>'
     +'<div id="ieWBox"><label id="ieLw"></label><input id="ieWhole" type="number" inputmode="decimal" min="0"></div>'
     +'<div><label id="ieLr"></label><input id="ieRetail" type="number" inputmode="decimal" min="0"></div></div>'
+    +'<label id="ieLm"></label><input id="ieMin" type="number" inputmode="numeric" min="0" placeholder="2">'
     +'<label id="ieLb"></label><input id="ieBc" autocomplete="off">'
     +'<p class="hint" id="ieErr" style="color:var(--bad);display:none"></p>'
     +'<button class="add" id="ieSave"></button>'
@@ -4290,6 +4300,7 @@ function invEdit(id){
   $("ieLw").textContent=en?"Cost price":"سعر الجملة";
   $("ieLr").textContent=en?"Retail price":"سعر المفرق";
   $("ieLb").textContent=en?"Barcode (optional)":"الباركود (اختياري)";
+  $("ieLm").textContent=en?"Low-stock alert level (optional, default 2)":"الحد الأدنى للتنبيه (اختياري، الافتراضي 2)";
   $("ieSave").textContent=en?"Save changes":"حفظ التعديلات";
   $("ieCancel").textContent=en?"Cancel":"إلغاء";
   var cs=$("ieCat"); cs.innerHTML=$("icat").innerHTML;
@@ -4297,7 +4308,7 @@ function invEdit(id){
     var o=document.createElement("option"); o.value=it.cat; o.textContent=catName(it.cat); cs.appendChild(o);
   }
   cs.value=it.cat;
-  $("ieName").value=it.name||""; $("ieQty").value=it.qty; $("ieWhole").value=it.whole; $("ieRetail").value=it.retail; $("ieBc").value=it.barcode||"";
+  $("ieName").value=it.name||""; $("ieQty").value=it.qty; $("ieWhole").value=it.whole; $("ieRetail").value=it.retail; $("ieBc").value=it.barcode||""; $("ieMin").value=(it.min===undefined||it.min===null)?"":it.min;
   $("ieWBox").style.display=wkHidePrf()?"none":"";
   $("ieErr").style.display="none";
   $("invEditDlg").style.display="flex";
@@ -4317,6 +4328,7 @@ function invEditSave(){
   var dup=inv.filter(function(i){ return i.id!==it.id && ((bc&&i.barcode===bc)||(i.name===n&&i.cat===c)); })[0];
   if(dup) return bad(bc&&dup.barcode===bc?(en?"This barcode belongs to another item":"هذا الباركود مستخدم لصنف آخر"):(en?"Another item has the same name and category":"يوجد صنف آخر بنفس الاسم والفئة"),$("ieName"));
   it.name=n; it.cat=c; it.qty=q; it.whole=w; it.retail=r; it.barcode=bc;
+  var mn=parseInt($("ieMin").value); if(isNaN(mn)||mn<0) delete it.min; else it.min=mn;
   save();
   $("invEditDlg").style.display="none"; _invEditId=null;
   renderAll(); updateItemsForSelectedCategory();
@@ -4372,7 +4384,7 @@ function renderInv(){
     var retailTxt = (currentLang==="en") ? "Retail " : "مفرق ";
     var dmgTxt = (currentLang==="en") ? "Scrap " : "تالف ";
     d.innerHTML='<div><b>'+esc(i.name)+bcTag+'</b><small>'+esc(catName(i.cat))+(wkHidePrf()?'':' · '+wholeTxt+fmt(i.whole))+' · '+retailTxt+fmt(i.retail)+(i.dmg?' · '+dmgTxt+i.dmg:'')+'</small></div>'
-      +'<div class="ctl ib-ctl"><span class="ib-qty'+(i.qty<=2?" low":"")+'" title="'+(isEn()?"Quantity":"الكمية")+'">'+i.qty+'</span><button type="button" class="ib-edit" data-edit="1" aria-label="'+(isEn()?"Edit":"تعديل")+'">'+ic("edit")+'</button><button type="button" class="del ib-del" aria-label="Delete">'+ic("trash")+'</button></div>';
+      +'<div class="ctl ib-ctl"><span class="ib-qty'+(i.qty<=invMin(i)?" low":"")+'" title="'+(isEn()?"Quantity":"الكمية")+'">'+i.qty+'</span><button type="button" class="ib-edit" data-edit="1" aria-label="'+(isEn()?"Edit":"تعديل")+'">'+ic("edit")+'</button><button type="button" class="del ib-del" aria-label="Delete">'+ic("trash")+'</button></div>';
     d.querySelector("[data-edit]").onclick=function(){ invEdit(i.id); };
     d.querySelector(".del").onclick=function(){ delItem(i.id); };
     L.appendChild(d);
@@ -4471,7 +4483,7 @@ function renderRep(){
   }
 
   var items=inv.filter(function(i){ return sec==="s"?!isPart(i):(sec==="m"?isPart(i):true); });
-  var cap=0,val=0,cnt=0,low=items.filter(function(i){return i.qty<=2});
+  var cap=0,val=0,cnt=0,low=items.filter(function(i){return i.qty<=invMin(i)});
   items.forEach(function(i){ cap+=i.qty*i.whole; val+=i.qty*i.retail; cnt+=i.qty; });
   if($("sSel")) $("sSel").value=sec;
   if($("pSel")) $("pSel").value=per;
@@ -6929,12 +6941,13 @@ setInterval(function(){ checkLicenseStatus(false); }, 60000);
     var list = [];
     var en = (currentLang === "en");
 
-    /* 1. فحص المخزون: نفد المخزون (qty <= 0) أو قارب على النفاد (1 <= qty <= 2) */
+    /* 1. فحص المخزون: نفد المخزون (qty <= 0) أو وصل للحد الأدنى للصنف (الافتراضي 2) */
     var activeItemIds = {};
     (inv || []).forEach(function(item){
       if(!item || item.id == null) return;
       activeItemIds[item.id] = 1;
       var q = Number(item.qty || 0);
+      var mnLim = invMin(item);
       var kOut = "stk_out_" + item.id;
       var kLow = "stk_low_" + item.id;
 
@@ -6954,7 +6967,7 @@ setInterval(function(){ checkLicenseStatus(false); }, 60000);
             actionLabel: en ? "Open Inventory" : "عرض في المخزون"
           });
         }
-      } else if(q <= 2){
+      } else if(q <= mnLim){
         if(dismissed[kOut]){ delete dismissed[kOut]; dirtyDismissed = true; }
         if(!dismissed[kLow]){
           list.push({
@@ -6965,13 +6978,13 @@ setInterval(function(){ checkLicenseStatus(false); }, 60000);
             itemId: item.id,
             title: en ? ("Low Stock: " + item.name) : ("قارب على النفاد: " + item.name),
             desc: en
-              ? ("Category: " + catName(item.cat) + " · Only " + q + " left in stock")
-              : ("الفئة: " + catName(item.cat) + " · الكمية المتبقية: " + q + " قطعة فقط"),
+              ? ("Category: " + catName(item.cat) + " · Only " + q + " left in stock (alert level: " + mnLim + ")")
+              : ("الفئة: " + catName(item.cat) + " · الكمية المتبقية: " + q + " قطعة فقط (الحد الأدنى: " + mnLim + ")"),
             actionLabel: en ? "Open Inventory" : "عرض في المخزون"
           });
         }
       } else {
-        /* تمت إعادة تعبئة الصنف (أكثر من 2): إزالة التتبع القديم ليعود الإشعار إذا انخفض مستقبلاً */
+        /* تمت إعادة تعبئة الصنف (أكثر من الحد الأدنى): إزالة التتبع القديم ليعود الإشعار إذا انخفض مستقبلاً */
         if(dismissed[kOut]){ delete dismissed[kOut]; dirtyDismissed = true; }
         if(dismissed[kLow]){ delete dismissed[kLow]; dirtyDismissed = true; }
       }
@@ -7398,19 +7411,61 @@ function aiDownload(txt,name,mime){
   }catch(e){ aiToast(aiL("تعذّر التحميل، استخدم زر النسخ","Download failed, use Copy")); }
 }
 function aiStamp(){ return today(); }
+/* مشاركة ملف نصي للذكاء الاصطناعي (على نمط النسخة الاحتياطية) */
+function aiShareTxt(){
+  var en=isEn(), txt, name="star-ai-analysis-"+aiStamp()+".txt";
+  try{ txt=aiPrompt(aiBuildExport()); }catch(e){ aiToast(aiL("تعذّر إنشاء الملف","Could not build the file")); return; }
+  var okMsg=aiL("تم إنشاء ملف التحليل: ","Analysis file ready: ")+name;
+  var desk=!isAndroidApp() && (isElectron() || !FS);
+  var pickP=null;
+  if(desk && typeof window.showSaveFilePicker==="function"){
+    try{ pickP=window.showSaveFilePicker({suggestedName:name,types:[{description:en?"Text file":"ملف نصي",accept:{"text/plain":[".txt"]}}]}); pickP.catch(function(){}); }catch(e){ pickP=null; }
+  }
+  function webDownload(){
+    try{
+      var u=URL.createObjectURL(new Blob([txt],{type:"text/plain"})), a=document.createElement("a");
+      a.href=u; a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(u); },2000);
+      aiToast(okMsg);
+    }catch(e){ aiToast(aiL("تعذّر إنشاء الملف","Could not create the file")); }
+  }
+  if(desk && pickP){
+    pickP.then(function(h){ return h.createWritable().then(function(w){ return w.write(txt).then(function(){ return w.close(); }); }); })
+      .then(function(){ aiToast(okMsg); })
+      .catch(function(e){ if(isCancel(e)) return; webDownload(); });
+    return;
+  }
+  var SH=isAndroidApp()?plug("Share"):null;
+  if(SH){
+    var cp="ai/"+name;
+    FS.writeFile({path:cp,data:txt,directory:"CACHE",encoding:"utf8",recursive:true})
+      .then(function(){ return FS.getUri({path:cp,directory:"CACHE"}); })
+      .then(function(u){ return SH.share({title:name,dialogTitle:aiL("مشاركة ملف التحليل","Share analysis file"),url:u.uri}); })
+      .then(function(){ aiToast(okMsg); })
+      .catch(function(e){
+        if(isCancel(e)) return;
+        askPerm().then(function(){ return fsWrite(name,txt); }).then(function(){ aiToast(aiL("حُفظ الملف في ","File saved to ")+locName()+" ("+name+")"); })
+          .catch(function(){ aiToast(aiL("تعذّر إنشاء الملف","Could not create the file")); });
+      });
+    return;
+  }
+  if(FS){
+    askPerm().then(function(){ return fsWrite(name,txt); }).then(function(){ aiToast(aiL("حُفظ الملف في ","File saved to ")+locName()+" ("+name+")"); })
+      .catch(function(){ aiToast(aiL("تعذّر إنشاء الملف","Could not create the file")); });
+    return;
+  }
+  var f=null; try{ f=new File([txt],name,{type:"text/plain"}); }catch(e){}
+  if(f && navigator.share && navigator.canShare && navigator.canShare({files:[f]}) && /Android|iPhone|iPad/i.test(navigator.userAgent)){
+    navigator.share({files:[f],title:name}).then(function(){ aiToast(okMsg); }).catch(function(e){ if(!isCancel(e)) webDownload(); });
+    return;
+  }
+  webDownload();
+}
+
 (function(){
   var w=function(id,fn){ var e=$(id); if(e) e.onclick=fn; };
   w("nA",function(){ setView("a"); });
-  w("aiCopyBtn",function(){ aiCopy(aiPrompt(aiBuildExport())); });
-  w("aiJsonBtn",function(){ aiDownload(JSON.stringify(aiBuildExport(),null,2),"star-analysis-"+aiStamp()+".json","application/json"); });
-  w("aiCsvInv",function(){ var K=aiCompute(), rows=[["item","category","qty","unit_cost","unit_price","capital","last_sale","idle_days","sold_90d","status"]];
-    K.radar.forEach(function(x){ rows.push([x.name,catName(x.cat),x.qty,x.cost,x.retail,aiR2(x.cap),x.last,x.idle===null?"":x.idle,x.sold90,x.st]); });
-    aiDownload(aiCsv(rows),"star-inventory-radar-"+aiStamp()+".csv","text/csv"); });
-  w("aiCsvSales",function(){ var rows=[["date","type","item","category","qty","unit_price","unit_cost","line_total","line_profit"]];
-    data.forEach(function(e){ if(!e||!e.date||(e.type!=="sale"&&e.type!=="mnt"&&e.type!=="ret")) return; var q=e.qty||0, p=e.price||0, c=e.cost||0, sg=e.type==="ret"?-1:1;
-      rows.push([e.date,e.type,e.name,catName(e.cat),q,p,c,aiR2(sg*p*q),aiR2(sg*(p-c)*q)]); });
-    data.forEach(function(e){ if(e&&e.type==="exp") rows.push([e.date,"expense",e.reason||e.name,"",1,e.amt,0,aiR2(-e.amt),aiR2(-e.amt)]); });
-    aiDownload(aiCsv(rows),"star-transactions-"+aiStamp()+".csv","text/csv"); });
+  w("aiShareBtn",function(){ aiShareTxt(); });
   var per=$("aiPer"); if(per) per.onchange=function(){ aiDays=parseInt(per.value,10)||0; AI_LIMIT=12; renderAI(); };
   var dd=$("aiDead"); if(dd) dd.onchange=function(){ aiDead=parseInt(dd.value,10)||90; AI_LIMIT=12; renderAI(); };
   document.querySelectorAll("#aiRadarTabs button").forEach(function(b){ b.onclick=function(){ aiRadarF=b.getAttribute("data-r"); AI_LIMIT=12; renderAI(); }; });
