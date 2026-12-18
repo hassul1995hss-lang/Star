@@ -1019,6 +1019,9 @@ html[dir="ltr"] .sp-back .i{transform:scaleX(-1)}
   display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
 }
 
+/* الشريط السفلي (إغلاق الصندوق ووضع العامل): في تطبيق أندرويد يظهر في صفحة المبيعات فقط */
+body.is-native-app.bar-hidden #bottomActionsBar{display:none!important}
+
 /* ===== شاشة التفعيل والخصوصية ===== */
 .lic-screen,.pol-screen{
   position:fixed;inset:0;overflow-y:auto;
@@ -1118,7 +1121,7 @@ body.ro #addBtn,body.ro #iAdd{opacity:.45}
 .wk:not(.wk-ret) #tRet{display:none!important}
 .wk:not(.wk-exp) #tExp{display:none!important}
 .wk:not(.wk-del) #list .del,.wk:not(.wk-del) #mList .del,.wk:not(.wk-del) #dList .del{display:none!important}
-.wk:not(.wk-stk) #iList .qb,.wk:not(.wk-stk) #iList .del,.wk:not(.wk-stk) #iAddCard{display:none!important}
+.wk:not(.wk-stk) #iList .qb,.wk:not(.wk-stk) #iList .ib-edit,.wk:not(.wk-stk) #iList .del,.wk:not(.wk-stk) #iAddCard{display:none!important}
 .wk:not(.wk-reg) #btnOpenCloseRegister{display:none!important}
 
 .barcode-feat{display:none!important}
@@ -3566,6 +3569,23 @@ function normAr(x){
     .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
 }
+/* توحيد الباركود: أرقام عربية/فارسية ← إنجليزية، مع حذف المسافات وعلامات الاتجاه المخفية */
+function normCode(x){
+  return String(x==null?"":x)
+    .replace(/[\u0660-\u0669]/g,function(d){ return d.charCodeAt(0)-0x0660; })
+    .replace(/[\u06F0-\u06F9]/g,function(d){ return d.charCodeAt(0)-0x06F0; })
+    .replace(/[\s\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"")
+    .toLowerCase();
+}
+function findByBarcode(code){
+  var c=normCode(code); if(!c) return null;
+  return inv.filter(function(i){ return i.barcode && normCode(i.barcode)===c; })[0]||null;
+}
+/* هل يوجد باركود أطول يبدأ بنفس الأرقام؟ (حتى لا نختار صنفاً قبل اكتمال الكتابة) */
+function longerBarcodeExists(code){
+  var c=normCode(code);
+  return inv.some(function(i){ var b=normCode(i.barcode); return b.length>c.length && b.indexOf(c)===0; });
+}
 function smartMatch(name,q){
   q=normAr(q).trim(); if(!q) return true;
   var n=normAr(name);
@@ -3585,7 +3605,7 @@ function updateItemsForSelectedCategory(){
   var findQ = $("itemFind") ? $("itemFind").value.trim() : "";
   var filteredItems = inv.filter(function(item){
     if(selectedCat && item.cat !== selectedCat) return false;
-    if(findQ && !smartMatch(item.name,findQ) && !(item.barcode && String(item.barcode).indexOf(findQ)===0)) return false;
+    if(findQ && !smartMatch(item.name,findQ) && !(item.barcode && normCode(item.barcode).indexOf(normCode(findQ))===0)) return false;
     return mode === "ret" || item.qty > 0;
   });
 
@@ -3620,7 +3640,12 @@ function updateItemsForSelectedCategory(){
   }
   updateStockDisplay();
 }
-if($("itemFind")) $("itemFind").oninput = _deb(function(){ updateItemsForSelectedCategory(); },120);
+if($("itemFind")) $("itemFind").oninput = _deb(function(){
+  /* باركود كامل في خانة البحث: يُختار الصنف حتى لو كان من فئة أخرى */
+  var q=$("itemFind").value, m=findByBarcode(q);
+  if(m && !longerBarcodeExists(q) && (mode==="ret" || m.qty>0)){ selectByBarcode(m); return; }
+  updateItemsForSelectedCategory();
+},350);
 
 function updateStockDisplay(){
   var sid=$("stockSel").value;
@@ -4538,7 +4563,7 @@ function renderInv(){
   var L=$("iList");
   var q=(($("iSearch")||{}).value||"").trim().toLowerCase();
   var invRows=inv.slice().reverse();
-  if(q) invRows=invRows.filter(function(i){ return String(i.name||"").toLowerCase().indexOf(q)>-1||String(i.barcode||"").toLowerCase().indexOf(q)>-1; });
+  if(q) invRows=invRows.filter(function(i){ return String(i.name||"").toLowerCase().indexOf(q)>-1||(normCode(q)&&normCode(i.barcode).indexOf(normCode(q))>-1); });
   var invTotal=invRows.length; invRows=invRows.slice(0,INV_LIMIT);
   L.innerHTML=invTotal?"":'<div class="empty">'+t("empty_stock")+'</div>';
   
@@ -5937,7 +5962,7 @@ setView=function(v){
   if(WK.on){ var P=WK.perms||{}; if(v==="b"||v==="w"||((v==="r"||v==="x"||v==="a")&&!P.rep)) v="s"; }
   _sv2(v); $("vWk").style.display=v==="w"?"":"none"; if(v==="w") wkPaint();
 };
-var WKB={del:"del",delInv:"del",dDel:"del",repDel:"del",stk:"stk",delItem:"stk"};
+var WKB={del:"del",delInv:"del",dDel:"del",repDel:"del",stk:"stk",delItem:"stk",invEdit:"stk",invEditSave:"stk"};
 Object.keys(WKB).forEach(function(n){ var f=window[n], need=WKB[n]; if(typeof f!=="function") return;
   window[n]=function(){ if(WK.on&&(need==="x"||!(WK.perms&&WK.perms[need]))){ wkDeny(); return; } return f.apply(this,arguments); }; });
 [["iAdd","stk"],["impMerge","x"],["impRep","x"],["rstYes","x"]].forEach(function(a){ var el=$(a[0]); if(!el) return; var f=el.onclick, need=a[1];
@@ -6315,6 +6340,30 @@ $("btnSaveRegisterClose").onclick = function(){
   alert(currentLang==="en" ? "Register closed! Active shift reset to 0 " : "تم إغلاق الصندوق بنجاح وتصفير حركة اليوم لبدء يوم جديد ");
 };
 
+/* تعبئة حقول البيع بالصنف المطابق للباركود */
+function selectByBarcode(match){
+  if($("cat")) $("cat").value = match.cat;
+  if($("itemFind")) $("itemFind").value = "";
+  updateItemsForSelectedCategory();
+  var sel=$("stockSel"), id=String(match.id);
+  /* القائمة تعرض أول 120 صنفاً فقط: نضيف الصنف إن كان خارجها حتى يبقى مرتبطاً بالمخزون */
+  if((mode==="ret" || match.qty>0) && !Array.prototype.some.call(sel.options,function(o){ return o.value===id; })){
+    var o=document.createElement("option"); o.value=id; o.textContent=match.name; sel.appendChild(o);
+  }
+  sel.value = id;
+  $("name").value = match.name;
+  $("price").value = match.retail;
+  $("cost").value = match.whole;
+  updateStockDisplay();
+  var statusEl=$("barStatus");
+  if(statusEl){
+    statusEl.textContent = "" + (currentLang==="en"?"Found: ":"تم العثور: ") + match.name + " (" + fmt(match.retail) + ")";
+    statusEl.style.color = "var(--ok)";
+  }
+  $("qty").focus();
+  $("qty").select();
+}
+
 /* ===== نظام الباركود الحصري لنسخة ويندوز / سطح المكتب ===== */
 (function initDesktopBarcode(){
   var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -6337,26 +6386,11 @@ $("btnSaveRegisterClose").onclick = function(){
     code = String(code||"").trim();
     if(!code) return;
     
-    var match = inv.filter(function(i){ return i.barcode && String(i.barcode).trim() === code; })[0];
-    var statusEl = $("barStatus");
-    
+    var match = findByBarcode(code);
     if(match){
-      if($("cat")) $("cat").value = match.cat;
-      if($("itemFind")) $("itemFind").value = "";
-      updateItemsForSelectedCategory();
-      $("stockSel").value = String(match.id);
-      $("name").value = match.name;
-      $("price").value = match.retail;
-      $("cost").value = match.whole;
-      updateStockDisplay();
-      
-      if(statusEl){
-        statusEl.textContent = "" + (currentLang==="en"?"Found: ":"تم العثور: ") + match.name + " (" + fmt(match.retail) + ")";
-        statusEl.style.color = "var(--ok)";
-      }
-      $("qty").focus();
-      $("qty").select();
+      selectByBarcode(match);
     } else {
+      var statusEl = $("barStatus");
       if(statusEl){
         statusEl.textContent = "" + (currentLang==="en"?"Barcode not found: ":"هذا الباركود غير مسجل بالمخزون: ") + code;
         statusEl.style.color = "var(--bad)";
@@ -6365,12 +6399,23 @@ $("btnSaveRegisterClose").onclick = function(){
     }
   }
 
+  /* الكتابة اليدوية: يظهر المنتج تلقائياً عند اكتمال الرقم دون الحاجة لزر Enter */
+  var typeTimer=null;
+  barInput.addEventListener("input", function(){
+    clearTimeout(typeTimer);
+    typeTimer=setTimeout(function(){
+      var v=barInput.value;
+      if(findByBarcode(v) && !longerBarcodeExists(v)){ handleBarcode(v); barInput.value=""; }
+    },700);
+  });
+
   barInput.addEventListener("keydown", function(e){
     var isTab = (e.key === "Tab" || e.keyCode === 9);
     var isEnter = (e.key === "Enter" || e.keyCode === 13);
     if(isEnter || isTab){
       if(isTab && !String(this.value || "").trim()) return;
       e.preventDefault();
+      clearTimeout(typeTimer);
       handleBarcode(this.value);
       this.value = "";
     }
@@ -6827,6 +6872,16 @@ setInterval(function(){ checkLicenseStatus(false); }, 60000);
     }
   }
 
+  /* إظهار الشريط السفلي في صفحة المبيعات فقط (تطبيق أندرويد) */
+  function syncBottomBar(){
+    var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    document.body.classList.toggle("is-native-app", native);
+    var vs = $("vSales");
+    var onSales = !vs || vs.style.display !== "none";
+    document.body.classList.toggle("bar-hidden", !onSales);
+  }
+  syncBottomBar();
+
   /* ربط setView بالتاريخ والتنقل السلس */
   var _prevSetView = setView;
   setView = function(v){
@@ -6838,6 +6893,7 @@ setInterval(function(){ checkLicenseStatus(false); }, 60000);
       if(el && el.style.display !== "none") actualTab = p[0];
     });
     currentTab = actualTab;
+    syncBottomBar();
     updateTabA11y();
     if(!navBusy && actualTab !== beforeTab){
       hideExitToast();
